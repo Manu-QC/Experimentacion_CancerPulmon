@@ -1,0 +1,90 @@
+=====================================================================
+   ESPECIFICACIONES DE ENTORNO LOCAL (MI MÁQUINA - DESARROLLO)     
+=====================================================================
+Documento generado siguiendo el formato de especificaciones_profesor.txt
+para control de compatibilidad y límites de recursos del proyecto de IA.
+=====================================================================
+
+[1] SISTEMA OPERATIVO BASE
+---------------------------------------------------------------------
+Description:    Microsoft Windows 11 Home (64 bits)
+Version/Build:  10.0.26200
+
+[2] PROCESADOR (CPU)
+---------------------------------------------------------------------
+CPU(s) (Lógicos):                        12
+Model name:                              AMD Ryzen 5 5600GT with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+
+[3] MEMORIA RAM DEL SISTEMA (Límite para Datasets en Memoria)
+---------------------------------------------------------------------
+      total    disponible (aprox.)
+RAM:  15.4Gi   6.6Gi (16 GB instalados)
+
+[4] TARJETA GRÁFICA (GPU) Y COMPATIBILIDAD CUDA
+---------------------------------------------------------------------
+Modelo detectado:
+  AMD Radeon(TM) Graphics (Integrada), 512 MiB VRAM dedicada
+  Driver Version: 31.0.12027.9001
+
+Versión Máxima de CUDA soportada:
+  No aplica / No cuenta con GPU NVIDIA dedicada (Ejecución en CPU)
+
+[5] ALMACENAMIENTO
+---------------------------------------------------------------------
+NAME    MODEL                        SIZE    MEDIA
+Disk0   WD Green SN350 500GB 2G0C    465.8G  SSD (NVMe)
+
+[6] ENTORNO DE SOFTWARE INSTALADO
+---------------------------------------------------------------------
+Python 3: Python 3.12.10
+Pip 3:    pip 25.0.1 (pip 26.3 en entorno virtual venv)
+GCC:      gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, r8) 13.2.0
+Docker:   No instalado
+
+=====================================================================
+   COMPARATIVA DIRECTA: MI MÁQUINA vs. MÁQUINA DEL PROFESOR
+=====================================================================
+
+1. SISTEMA OPERATIVO:
+   - Mi máquina: Windows 11 Home (64 bits)
+   - Máquina del profesor: Ubuntu 24.04.5 LTS (Linux)
+   - Qué cuidar: No usar rutas con letras de disco como "C:/Usuarios/..."
+     ni comandos de Linux como "!unzip". Usar siempre rutas relativas
+     como "./data/" y "./outputs/".
+
+2. PROCESADOR (CPU):
+   - Mi máquina: AMD Ryzen 5 5600GT (6 núcleos físicos / 12 hilos lógicos)
+   - Máquina del profesor: Intel Xeon W-2123 (4 núcleos físicos / 8 hilos lógicos)
+   - Qué cuidar: Tu procesador tiene MÁS hilos (12) que el del profesor (8).
+     Cuando entrenemos el modelo de IA, debemos limitar los núcleos en el
+     código (por ejemplo: n_jobs=4) para no bloquear la PC del profesor.
+
+3. MEMORIA RAM:
+   - Mi máquina: 16 GB de RAM
+   - Máquina del profesor: 62 GB de RAM
+   - Qué cuidar: El profesor tiene casi 4 veces más memoria RAM que tú.
+     Todo lo que funcione en tu máquina sin llenar la RAM funcionará con
+     total holgura en la máquina del profesor.
+
+4. TARJETA GRÁFICA (GPU):
+   - Mi máquina: Gráficos integrados AMD Radeon (512 MB, sin soporte CUDA)
+   - Máquina del profesor: NVIDIA Quadro P2000 (5 GB VRAM, soporta CUDA 13.0)
+   - Qué cuidar: Tu máquina ejecuta todo usando el procesador (CPU). El
+     código de entrenamiento debe poder ejecutarse en CPU o detectar si hay
+     GPU automáticamente sin superar los 5 GB de memoria de video.
+
+5. ALMACENAMIENTO (DISCO):
+   - Mi máquina: 500 GB SSD NVMe
+   - Máquina del profesor: 238.5 GB SSD NVMe
+   - Qué cuidar: El archivo original descomprimido (.DBF) pesa 2.67 GB, lo
+     cual cabe perfectamente en ambos discos, pero jamás debe incluirse
+     dentro del archivo .zip de entrega.
+
+6. VERSIÓN DE PYTHON:
+   - Mi máquina: Python 3.12.10
+   - Máquina del profesor: Python 3.12.3
+   - Qué cuidar: Ambos tienen la misma versión base (Python 3.12), por lo
+     que las librerías del archivo requirements.txt serán 100% compatibles.
+=====================================================================
