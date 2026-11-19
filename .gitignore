@@ -3,10 +3,9 @@ venv/
 .venv/
 env/
 
-# Datasets pesados (superan el límite de 100MB de GitHub y están prohibidos en la entrega)
+# Datasets pesados descomprimidos (el .zip sí se sube con Git LFS)
 *.dbf
 *.DBF
-*.zip
 *.tar.gz
 RHC_SP_2000_2026_GERAL/
 data/
