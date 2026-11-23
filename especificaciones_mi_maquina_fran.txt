@@ -1,10 +1,10 @@
 =====================================================================
-   ESPECIFICACIONES DE ENTORNO LOCAL - FRAN JHOEL YAPO HUARAYA (Arch Linux)
+   ESPECIFICACIONES DE ENTORNO LOCAL - FRAN JHOEL
 =====================================================================
 
 [1] SISTEMA OPERATIVO
 ---------------------------------------------------------------------
-Distribución:   Arch Linux (rolling)
+Distribución:   Arch Linux
 Kernel:         Linux 7.2.11
 
 [2] PROCESADOR (CPU)
@@ -23,13 +23,13 @@ Swap zram:      4 GiB (zram0)
 ---------------------------------------------------------------------
 GPU:            Intel Iris Xe Graphics (TigerLake-LP GT2), integrada
 NVIDIA/CUDA:    No instalado (sin nvidia-smi, sin paquetes cuda/nvidia)
-Nota:           XGBoost del entorno es la build CPU (cpu_pyhb39878e_0).
+Nota:           XGBoost del entorno es la build CPU.
                 El notebook se ejecuta completo en CPU.
 
 [5] ALMACENAMIENTO
 ---------------------------------------------------------------------
 Disco:          Samsung MZVLQ512HBLU-00BH1, 476.9 GB, NVMe SSD
-Partición /home: 126 GB; 7.2 GB libres (94 % usado) al cierre
+Partición /home: 126 GB; 7.2 GB libres (94 % usado)
 Archivo DBF:    RHC_SP_2000_2026_GERAL.DBF, 2.87 GB, fuera del repo
 
 [6] SOFTWARE

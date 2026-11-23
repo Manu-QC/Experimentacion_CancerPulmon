@@ -15,3 +15,21 @@ outputs/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+
+# Secretos y credenciales
+.env
+.env.*
+
+# Artefactos de modelos y entrenamiento (se regeneran)
+*.joblib
+*.pkl
+*.pt
+*.ubj
+mlruns/
+lightning_logs/
+
+# Logs y archivos del sistema o editor
+*.log
+.DS_Store
+Thumbs.db
+*.swp
