@@ -1,0 +1,60 @@
+=====================================================================
+   ESPECIFICACIONES DE ENTORNO LOCAL - FRAN JHOEL YAPO HUARAYA (Arch Linux)
+=====================================================================
+
+[1] SISTEMA OPERATIVO
+---------------------------------------------------------------------
+Distribución:   Arch Linux (rolling)
+Kernel:         Linux 7.2.11
+
+[2] PROCESADOR (CPU)
+---------------------------------------------------------------------
+Modelo:         11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz
+Núcleos físicos: 4
+Hilos lógicos:   8   (nproc = 8)
+Caché L3:        8 MiB
+
+[3] MEMORIA RAM Y SWAP
+---------------------------------------------------------------------
+RAM total:      7.5 GiB
+Swap zram:      4 GiB (zram0)
+
+[4] TARJETA GRÁFICA (GPU) Y CUDA
+---------------------------------------------------------------------
+GPU:            Intel Iris Xe Graphics (TigerLake-LP GT2), integrada
+NVIDIA/CUDA:    No instalado (sin nvidia-smi, sin paquetes cuda/nvidia)
+Nota:           XGBoost del entorno es la build CPU (cpu_pyhb39878e_0).
+                El notebook se ejecuta completo en CPU.
+
+[5] ALMACENAMIENTO
+---------------------------------------------------------------------
+Disco:          Samsung MZVLQ512HBLU-00BH1, 476.9 GB, NVMe SSD
+Partición /home: 126 GB; 7.2 GB libres (94 % usado) al cierre
+Archivo DBF:    RHC_SP_2000_2026_GERAL.DBF, 2.87 GB, fuera del repo
+
+[6] SOFTWARE
+---------------------------------------------------------------------
+Python del sistema: 3.14.8 (no lo usa el proyecto)
+micromamba:         2.5.0
+git:                2.56.0
+
+Entorno del proyecto: cancer_pulmon (micromamba, conda-forge)
+  python           3.12.16
+  dbfread          2.0.7
+  lifelines        0.30.3
+  pyarrow          26.0.1
+  pandas           2.3.3
+  numpy            2.5.5
+  matplotlib-base  3.11.2   (sin Qt/PySide6)
+  pillow           13.0.0
+  seaborn          0.13.2
+  scipy            1.18.1
+  scikit-learn     1.9.1
+  xgboost          3.4.2    (build CPU)
+  jupyterlab       4.6.6
+  ipykernel        7.4.0
+  nbformat         5.11.1
+  Tamaño del entorno: 1.3 GB
+
+Kernel Jupyter: "Cancer Pulmon - Python" (nombre interno: cancer_pulmon)
+  ~/.local/share/jupyter/kernels/cancer_pulmon

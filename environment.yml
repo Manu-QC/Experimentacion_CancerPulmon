@@ -1,0 +1,17 @@
+name: cancer_pulmon
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - dbfread
+  - lifelines
+  - pyarrow
+  - pandas
+  - numpy
+  - matplotlib-base
+  - seaborn
+  - scipy
+  - scikit-learn
+  - xgboost
+  - jupyterlab
+  - ipykernel
