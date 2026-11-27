@@ -13,5 +13,8 @@ dependencies:
   - scipy
   - scikit-learn
   - xgboost
+  - lightgbm
+  - optuna
+  - shap
   - jupyterlab
   - ipykernel
