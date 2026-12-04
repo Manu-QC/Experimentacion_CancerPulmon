@@ -1,8 +1,8 @@
-# Cáncer de pulmón (C34): limpieza, exploración y extra de modelado
+# Cáncer de pulmón (C34): limpieza, exploración y supervivencia
 
-**Objetivo del proyecto:** optimizar un modelo ensemble con ingeniería de características y SHAP para predecir la supervivencia en cáncer de pulmón. Se exploran también alternativas: clasificación binaria, deep learning y explicabilidad (XAI).
+**Objetivo:** construir y evaluar modelos para el tiempo hasta el óbito por cáncer en la cohorte C34 del Registro Hospitalario de Cáncer de São Paulo (RHC-SP). El pipeline principal está en `notebooks/04_modelado_supervivencia.ipynb` y sus utilidades en `src/cp_survival.py`.
 
-**Fase actual:** limpieza y exploración. El entrenamiento no ha comenzado. `03_extra_modelado` se mantiene como referencia.
+**Estado:** limpieza y exploración documentadas; el notebook de modelado de supervivencia ya está incorporado, pero aún no tiene celdas ejecutadas ni resultados guardados. `03_extra_modelado.ipynb` queda como análisis alternativo heredado, no como pipeline principal.
 
 ## Estructura
 
@@ -10,12 +10,18 @@
 notebooks/
   01_limpieza.ipynb            Limpieza y trazabilidad (texto, duplicados, valores imposibles, nulos)
   02_exploracion.ipynb         Relaciones, variables añadidas, opciones de objetivo, incidencia acumulada
-  03_extra_modelado.ipynb      Extra, no prioritario. Usa todavía el objetivo anterior (ver Pendientes)
+  03_extra_modelado.ipynb      Análisis alternativo anterior; no es el pipeline principal
+  04_modelado_supervivencia.ipynb Pipeline principal: supervivencia, riesgos competitivos y evaluación
+src/
+  cp_survival.py               Preparación, codificación, modelos, métricas y censura IPCW
+  construir_nb04.py            Genera el notebook 04
+  ejecutar_nb.py               Ejecuta un notebook guardando sus resultados
 cuadernos_referencia/          Notebooks anteriores. Sin cambios de contenido
-environment.yml                Entorno micromamba (Python 3.12)
+environment.yml                Entorno micromamba (Python 3.12; dependencias de notebooks/modelos)
 especificaciones_mi_maquina_fran.txt
-data/                          No versionado. Caché, cohorte limpia y tablas
-outputs/                       No versionado. Figuras (outputs/anterior/ guarda figuras reemplazadas)
+data/                          Datos y resultados tabulares locales; no versionados
+outputs/                       Figuras generadas; no versionadas
+RHC_SP_2000_2026_GERAL.zip     DBF comprimido, almacenado con Git LFS
 ```
 
 ## Puesta en marcha
@@ -28,21 +34,41 @@ micromamba create -n cancer_pulmon -f environment.yml -y
 micromamba run -n cancer_pulmon python -m ipykernel install --user \
   --name cancer_pulmon --display-name "Cancer Pulmon - Python"
 
-# 3. Enlazar el DBF en data/ (no copia los 2.87 GB)
+# 3. Obtener el archivo grande con Git LFS y preparar la entrada del DBF
+git lfs pull
 mkdir -p data
-ln -s /ruta/al/RHC_SP_2000_2026_GERAL.DBF data/RHC_SP_2000_2026_GERAL.DBF
+unzip -j RHC_SP_2000_2026_GERAL.zip 'RHC_SP_2000_2026_GERAL.DBF' -d data
 
 # 4. Abrir Jupyter desde la raíz del repo
 micromamba run -n cancer_pulmon jupyter lab
 ```
 
-Ejecuta los notebooks en este orden, con el kernel **Cancer Pulmon - Python** y **Run All**:
+Si ya tienes el DBF en otro lugar, puedes enlazarlo en `data/` en vez de extraerlo. Ejecuta los notebooks en este orden, con el kernel **Cancer Pulmon - Python** y **Run All**:
 
-1. `01_limpieza.ipynb`. Genera la cohorte limpia.
-2. `02_exploracion.ipynb`. Lee la cohorte limpia.
-3. `03_extra_modelado.ipynb`. Opcional.
+1. `01_limpieza.ipynb`. Genera `data/cohorte_c34_limpia.parquet` y los archivos de trazabilidad. Si existe `data/cancer_pulmon_dbf_c34.parquet`, lo usa como caché y evita releer el DBF.
+2. `02_exploracion.ipynb`. Lee la cohorte limpia y produce la exploración descriptiva.
+3. `04_modelado_supervivencia.ipynb`. Pipeline principal; requiere la cohorte limpia y genera tablas CSV en `data/` y figuras en `outputs/`.
+4. `03_extra_modelado.ipynb`. Opcional y heredado; sus resultados no sustituyen los de 04.
 
-Si existe la caché `data/cancer_pulmon_dbf_c34.parquet`, 01 la usa y no lee el DBF.
+También puedes ejecutar el notebook 04 desde la raíz y guardar las salidas en el propio archivo:
+
+```bash
+micromamba run -n cancer_pulmon python src/ejecutar_nb.py notebooks/04_modelado_supervivencia.ipynb
+```
+
+Para reconstruir el notebook 04 desde el generador: `micromamba run -n cancer_pulmon python src/construir_nb04.py`.
+
+## Modelado de supervivencia
+
+El objetivo principal es el tiempo desde la primera consulta (`DTCONSULT`) hasta el óbito por cáncer (`ULTINFO = 3`). El óbito por otra causa (`ULTINFO = 4`) se trata como evento competidor; los pacientes vivos (`ULTINFO = 1/2`) quedan censurados. El origen desde diagnóstico (`DTDIAG`) se contempla como análisis de sensibilidad.
+
+- Partición estratificada 60/20/20 para entrenamiento, validación y prueba. Las medianas, categorías, hazard basal y distribución de censura se ajustan usando entrenamiento.
+- Conjuntos de predictores R0, R1 y R2, con ablación de Cox ridge y XGBoost-AFT. La optimización de hiperparámetros usa Optuna en validación.
+- Comparación de Cox basal, Cox ridge, XGBoost-Cox, XGBoost-AFT y ensemble. Incluye C-index, bootstrap pareado, AUC(t), Brier con IPCW, calibración con Aalen-Johansen, validación cruzada de cinco pliegues, validación temporal y SHAP.
+- Tratamientos posteriores a la consulta se excluyen del modelo principal por posible sesgo de tiempo inmortal; se incluyen solo en un análisis de sensibilidad.
+- Archivos que genera el notebook: `data/c34_ablacion_supervivencia.csv`, `data/c34_comparacion_modelos_supervivencia.csv`, `data/c34_calibracion_tdauc.csv`, `data/c34_importancia_shap.csv` y figuras en `outputs/`.
+
+El notebook está incorporado, pero sus celdas todavía no se han ejecutado en la versión del repositorio descrita aquí; por tanto, no hay métricas finales documentadas.
 
 ## Población de análisis
 
@@ -104,7 +130,7 @@ SOE significa «sem outra especificação» (sin otra especificación).
 
 **Incidencia acumulada** (Aalen-Johansen, con la otra causa como evento competidor): óbito por cáncer 53 % a 1 año, 73 % a 3 años y 77 % a 5 años. Óbito por otra causa: 6 %, 10 % y 11 %.
 
-**Lectura preliminar:** T1 y T2 no usan el tiempo, y T2 excluye la competencia de otra causa. T3 necesita censura. T4 usa todos los pacientes y produce una curva, que da más información que un sí o no. Propuesta: T4 como objetivo principal y T3 a 1 y 3 años como derivados binarios. **Pendiente de tu decisión.**
+**Lectura exploratoria:** T1 y T2 no usan el tiempo, y T2 excluye la competencia de otra causa. T3 necesita censura. T4 usa todos los pacientes y produce una curva. El notebook 04 implementa T4 como objetivo principal; su evaluación y las métricas siguen pendientes de ejecución y revisión.
 
 ## Hallazgos de exploración
 
@@ -116,14 +142,9 @@ SOE significa «sem outra especificação» (sin otra especificación).
 
 ## Pendientes
 
-1. **Objetivo:** confirmar T4 como principal y T3 a 1 y 3 años como derivados, o elegir otra combinación.
-2. **Notebook 03:** todavía usa `obito_geral` (óbito por cualquier causa, códigos 3 y 4) como evento. Debe cambiarse al objetivo que elijas. No se cambia todavía.
-3. **Predictores:** quitar `dias_seguimiento` y `TRATCONS`. Decidir si `anio_dx` entra como ajuste temporal o se excluye.
-4. **Partición y validación:** la guía pide Train / Validation / Test y no está implementada. Solo hay Train/Test 80/20. Las AUC cambian ~0.01 entre ejecuciones con 26 filas menos, así que hace falta validación cruzada.
-5. **Selección de variables:** la tabla de decisiones de la guía (descartar |r| < 0.10; suprimir |r| > 0.80 o VIF ≥ 5) no está implementada.
-6. **Revisión de atípicos:** se detectan con IQR, pero falta la revisión por dominio.
-7. **Por confirmar con el diccionario:** si `DTULTINFO` es la fecha de la muerte en los fallecidos (el diccionario no lo dice); si el signo de `CONSDIAG` se conserva; qué significan `X`, `Y` y `0` en `ECGRUP`; por qué 31 % de las consultas son posteriores al diagnóstico.
-8. **Decisiones de limpieza abiertas:** `DTRECIDIVA` anterior al diagnóstico elimina el registro (como pide la guía; si prefieres anular solo el campo, se cambia en 01, sección 7); `CLINICA` (código numérico de 40 niveles) sin tratar.
+1. **Validar el modelado:** ejecutar 04 de punta a punta en el entorno y revisar las métricas, gráficos y supuestos; el notebook no tiene salidas guardadas todavía.
+2. **Decisiones abiertas del análisis exploratorio:** confirmar el signo de `CONSDIAG`, el significado de `X`, `Y` y `0` en `ECGRUP`, y por qué 31 % de las consultas son posteriores al diagnóstico.
+3. **Decisiones de limpieza abiertas:** `DTRECIDIVA` anterior al diagnóstico elimina el registro (como pide la guía; si se prefiere anular solo el campo, se cambia en 01, sección 7); `CLINICA` (código numérico de 40 niveles) requiere revisar su tratamiento.
 
 ## Problemas conocidos
 
@@ -132,4 +153,4 @@ SOE significa «sem outra especificação» (sin otra especificación).
 
 ## Reglamento de entrega (pendiente)
 
-El profesor pidió un `.zip` con `1_setup_data.py`, `2_train.py`, `requirements.txt` y este README, sin la carpeta de datos. Los scripts aún no existen; el pipeline actual son los notebooks.
+El profesor pidió un `.zip` con `1_setup_data.py`, `2_train.py`, `requirements.txt` y este README, sin la carpeta de datos. Esos scripts aún no existen; el pipeline actual está implementado en notebooks y `src/`.
